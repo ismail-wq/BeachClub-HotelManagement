@@ -1,0 +1,27 @@
+@model RoomEditViewModel
+@{ ViewData["Title"] = Model.Id == 0 ? "Nouvelle chambre" : "Modifier chambre"; }
+<div class="mb-4"><div class="section-eyebrow">Inventaire</div><h1 class="page-title mb-1">@ViewData["Title"]</h1><p class="page-subtitle mb-0">Renseignez les caractéristiques et le type de chambre.</p></div>
+<form method="post" asp-action="EditRoom" asp-antiforgery="false" class="panel-card col-lg-6">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Number" class="form-label"></label>
+        <input asp-for="Number" class="form-control" />
+        <span asp-validation-for="Number" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Floor" class="form-label"></label>
+        <input asp-for="Floor" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="RoomTypeId" class="form-label"></label>
+        <select asp-for="RoomTypeId" class="form-select" asp-items="ViewBag.RoomTypes"></select>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-outline-secondary" asp-action="Rooms">Annuler</a>
+</form>

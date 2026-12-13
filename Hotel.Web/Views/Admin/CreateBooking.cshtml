@@ -1,0 +1,35 @@
+@model AdminBookingViewModel
+@{ ViewData["Title"] = "Réservation réception"; }
+<div class="mb-4"><div class="section-eyebrow">Réception</div><h1 class="page-title mb-1">Nouvelle réservation</h1><p class="page-subtitle mb-0">Enregistrez un séjour directement depuis le comptoir d’accueil.</p></div>
+<p class="text-muted">Client absent de la liste ?
+   <a asp-action="CreateCustomer">Créer un client de passage</a></p>
+<form method="post" asp-action="CreateBooking" asp-antiforgery="false" class="panel-card col-lg-6">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <div class="mb-3">
+        <label asp-for="CustomerId" class="form-label"></label>
+        <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.Customers"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="RoomId" class="form-label"></label>
+        <select asp-for="RoomId" class="form-select" asp-items="ViewBag.Rooms"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CheckIn" class="form-label"></label>
+        <input asp-for="CheckIn" class="form-control" type="date" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="CheckOut" class="form-label"></label>
+        <input asp-for="CheckOut" class="form-control" type="date" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Guests" class="form-label"></label>
+        <input asp-for="Guests" class="form-control" type="number" min="1" max="10" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Créer</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
+</form>

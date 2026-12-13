@@ -1,0 +1,83 @@
+@model IEnumerable<Reservation>
+@using Hotel.Infrastructure.Services
+@{
+    ViewData["Title"] = "Suivi des réservations";
+    int page = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div><div class="section-eyebrow">Réception & suivi</div><h1 class="page-title mb-1">Réservations</h1><p class="page-subtitle mb-0">Consultez les séjours et mettez à jour leur statut.</p></div>
+    <a class="btn btn-primary" asp-action="CreateBooking"><i class="bi bi-plus-lg me-1"></i>Nouvelle réservation</a>
+</div>
+<div class="panel-card mb-3">
+    <form method="get" asp-action="Reservations" class="row g-2 align-items-end">
+        <div class="col-lg-6"><label class="form-label" for="search">Recherche</label><input id="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Référence, client, chambre..." /></div>
+        <div class="col-lg-3">
+            <label class="form-label" for="status">Statut</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">Tous les statuts</option>
+                @foreach (ReservationStatus s in Enum.GetValues<ReservationStatus>())
+                {
+                    var label = s switch { ReservationStatus.Pending => "En attente", ReservationStatus.Confirmed => "Confirmée", ReservationStatus.CheckedIn => "Arrivée effectuée", ReservationStatus.CheckedOut => "Séjour terminé", ReservationStatus.Cancelled => "Annulée", _ => s.ToString() };
+                    <option value="@s" selected="@(ViewBag.Status?.ToString() == s.ToString())">@label</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-3 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filtrer les résultats</button></div>
+    </form>
+</div>
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3"><strong class="text-dark">Liste des séjours</strong><span class="text-secondary small">Page @(page) / @totalPages</span></div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Référence</th><th>Client</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Montant</th><th>Statut</th><th>Détail</th><th>Action</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                var targets = ReservationStatusRules.AllowedTargets(r.Status);
+                var badge = r.Status switch { ReservationStatus.Confirmed => "success", ReservationStatus.Pending => "warning", ReservationStatus.Cancelled => "danger", ReservationStatus.CheckedIn => "info", _ => "secondary" };
+                var statusLabel = r.Status switch { ReservationStatus.Confirmed => "Confirmée", ReservationStatus.Pending => "En attente", ReservationStatus.Cancelled => "Annulée", ReservationStatus.CheckedIn => "Arrivée effectuée", ReservationStatus.CheckedOut => "Séjour terminé", _ => r.Status.ToString() };
+                <tr>
+                    <td><code class="fw-bold">@r.ConfirmationCode</code></td><td>@r.Customer?.FullName</td><td>@r.Room?.Number</td>
+                    <td>@r.CheckIn.ToString("dd/MM/yyyy")</td><td>@r.CheckOut.ToString("dd/MM/yyyy")</td><td class="fw-bold">@r.TotalAmount.ToString("0.00") €</td>
+                    <td><span class="badge text-bg-@badge">@statusLabel</span></td>
+                    <td><a class="btn btn-sm btn-outline-primary" asp-action="ReservationDetail" asp-route-id="@r.Id">Voir</a></td>
+                    <td>
+                        @if (targets.Count > 0)
+                        {
+                            <form method="post" asp-action="UpdateStatus" asp-antiforgery="false" class="d-flex gap-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <select name="status" class="form-select form-select-sm" style="min-width:125px">
+                                    @foreach (var target in targets)
+                                    {
+                                        var targetLabel = target switch { ReservationStatus.Pending => "En attente", ReservationStatus.Confirmed => "Confirmée", ReservationStatus.CheckedIn => "Arrivée effectuée", ReservationStatus.CheckedOut => "Séjour terminé", ReservationStatus.Cancelled => "Annulée", _ => target.ToString() };
+                                        <option value="@target">@targetLabel</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">OK</button>
+                            </form>
+                        }
+                        else { <span class="text-secondary">—</span> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state mt-3 py-4"><i class="bi bi-calendar-x"></i><p class="text-secondary mb-0 mt-2">Aucune réservation ne correspond à votre recherche.</p></div>
+    }
+</div>
+@if (totalPages > 1)
+{
+    <nav class="mt-4" aria-label="Pagination des réservations">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")"><a class="page-link" asp-action="Reservations" asp-route-page="@i" asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status">@i</a></li>
+            }
+        </ul>
+    </nav>
+}

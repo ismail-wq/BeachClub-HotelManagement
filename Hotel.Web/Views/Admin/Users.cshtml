@@ -1,0 +1,34 @@
+@model List<(Hotel.Infrastructure.Data.ApplicationUser User, IList<string> Roles)>
+@{ ViewData["Title"] = "Utilisateurs"; }
+<h2 class="mb-4">Gestion des utilisateurs</h2>
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+    <tr><th>Email</th><th>Nom</th><th>Rôles</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var (user, roles) in Model)
+    {
+        <tr>
+            <td>@user.Email</td>
+            <td>@user.FullName</td>
+            <td>@string.Join(", ", roles.Select(role => role == "Admin" ? "Administrateur" : role == "Employee" ? "Employé" : role))</td>
+            <td class="d-flex gap-1 flex-wrap">
+                @foreach (var role in new[] { "Admin", "Employee" })
+                {
+                    var has = roles.Contains(role);
+                    <form method="post" asp-action="SetRole" asp-antiforgery="false">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@user.Id" />
+                        <input type="hidden" name="role" value="@role" />
+                        <input type="hidden" name="add" value="@(!has)" />
+                        <button type="submit" class="btn btn-sm btn-outline-@(has ? "danger" : "success")">
+                            @(has ? $"Retirer {(role == "Admin" ? "Administrateur" : "Employé")}" : $"Ajouter {(role == "Admin" ? "Administrateur" : "Employé")}")
+                        </button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<a class="btn btn-outline-secondary" asp-action="Index">Retour</a>

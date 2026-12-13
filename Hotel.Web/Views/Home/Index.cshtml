@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Accueil";
+    var arrival = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+    var departure = DateTime.Today.AddDays(2).ToString("yyyy-MM-dd");
+}
+<section class="hero-beach">
+    <div class="hero-content">
+        <span class="hero-kicker"><i class="bi bi-sun"></i> Votre escapade commence ici</span>
+        <h1>Le plaisir de séjourner au bord de la mer.</h1>
+        <p>Découvrez Beach Club, un lieu pensé pour ralentir, respirer et profiter pleinement de chaque instant.</p>
+        <a class="btn btn-light btn-lg mt-2" href="#recherche">Trouver ma chambre <i class="bi bi-arrow-right ms-2"></i></a>
+    </div>
+</section>
+
+<form id="recherche" method="get" asp-controller="Rooms" asp-action="Index" class="booking-search">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+            <label class="search-label" for="checkIn"><i class="bi bi-calendar-event me-1"></i> Arrivée</label>
+            <input id="checkIn" class="form-control mt-1" type="date" name="checkIn" min="@(DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"))" value="@arrival" required />
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="search-label" for="checkOut"><i class="bi bi-calendar-check me-1"></i> Départ</label>
+            <input id="checkOut" class="form-control mt-1" type="date" name="checkOut" min="@(DateTime.Today.AddDays(2).ToString("yyyy-MM-dd"))" value="@departure" required />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="search-label" for="capacity"><i class="bi bi-people me-1"></i> Voyageurs</label>
+            <select id="capacity" name="capacity" class="form-select mt-1">
+                <option value="1">1 personne</option><option value="2" selected>2 personnes</option><option value="3">3 personnes</option><option value="4">4 personnes</option><option value="5">5 personnes</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="search-label" for="maxPrice"><i class="bi bi-wallet2 me-1"></i> Budget / nuit</label>
+            <select id="maxPrice" name="maxPrice" class="form-select mt-1">
+                <option value="">Tous</option><option value="100">Jusqu'à 100 €</option><option value="150">Jusqu'à 150 €</option><option value="200">Jusqu'à 200 €</option><option value="300">Jusqu'à 300 €</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-search me-1"></i> Rechercher</button>
+        </div>
+    </div>
+</form>
+
+<section class="mb-5">
+    <div class="section-heading">
+        <div><div class="section-eyebrow">L'expérience Beach Club</div><h2>Tout est pensé pour vous</h2></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-water"></i></div><h3>Un cadre apaisant</h3><p>Profitez d'un séjour placé sous le signe du calme et de l'évasion.</p></article></div>
+        <div class="col-md-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-calendar2-check"></i></div><h3>Réservation simplifiée</h3><p>Consultez les disponibilités et réservez votre chambre en quelques étapes.</p></article></div>
+        <div class="col-md-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-shield-check"></i></div><h3>Un séjour suivi</h3><p>Retrouvez vos réservations, leurs détails et votre bon de réservation depuis votre espace.</p></article></div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="section-heading">
+        <div><div class="section-eyebrow">À votre rythme</div><h2>Votre prochain séjour vous attend</h2><p class="page-subtitle mb-0">Parcourez nos catégories de chambres et trouvez celle qui vous correspond.</p></div>
+        <a class="btn btn-outline-primary d-none d-sm-inline-flex" asp-controller="Rooms" asp-action="Index">Voir toutes les chambres <i class="bi bi-arrow-right ms-2"></i></a>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4"><div class="bc-card p-3 h-100 d-flex gap-3 align-items-center"><span class="feature-icon flex-shrink-0"><i class="bi bi-moon-stars"></i></span><div><strong class="d-block text-dark">Confort & détente</strong><small class="text-secondary">Des chambres accueillantes pour vous reposer.</small></div></div></div>
+        <div class="col-md-4"><div class="bc-card p-3 h-100 d-flex gap-3 align-items-center"><span class="feature-icon flex-shrink-0"><i class="bi bi-stars"></i></span><div><strong class="d-block text-dark">Séjours en couple</strong><small class="text-secondary">Un cadre idéal pour vos moments à deux.</small></div></div></div>
+        <div class="col-md-4"><div class="bc-card p-3 h-100 d-flex gap-3 align-items-center"><span class="feature-icon flex-shrink-0"><i class="bi bi-people"></i></span><div><strong class="d-block text-dark">Escapades en famille</strong><small class="text-secondary">Des espaces adaptés à vos proches.</small></div></div></div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+(() => {
+    const checkIn = document.getElementById('checkIn');
+    const checkOut = document.getElementById('checkOut');
+    if (!checkIn || !checkOut) return;
+    checkIn.addEventListener('change', () => {
+        if (!checkIn.value) return;
+        const min = new Date(checkIn.value + 'T00:00:00');
+        min.setDate(min.getDate() + 1);
+        const minValue = `${min.getFullYear()}-${String(min.getMonth()+1).padStart(2,'0')}-${String(min.getDate()).padStart(2,'0')}`;
+        checkOut.min = minValue;
+        if (!checkOut.value || checkOut.value <= checkIn.value) checkOut.value = minValue;
+    });
+})();
+</script>
+}

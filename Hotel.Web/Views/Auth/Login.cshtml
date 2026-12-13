@@ -1,0 +1,22 @@
+@model Hotel.Web.Controllers.LoginInput
+@{ ViewData["Title"] = "Connexion"; }
+<div class="auth-shell row g-0">
+    <div class="col-md-5 auth-aside d-flex flex-column justify-content-between">
+        <div><span class="hero-kicker"><i class="bi bi-water"></i> Beach Club</span><h2 class="mt-4">Heureux de vous revoir.</h2><p class="text-white-50">Connectez-vous pour retrouver vos séjours et préparer votre prochaine escapade.</p></div>
+        <div class="small text-white-50"><i class="bi bi-shield-lock me-2"></i>Votre espace personnel sécurisé</div>
+    </div>
+    <div class="col-md-7 auth-form">
+        <div class="section-eyebrow">Espace client</div><h1 class="page-title h2 mb-2">Connexion</h1><p class="page-subtitle mb-4">Accédez à votre compte Beach Club.</p>
+        <form method="post" asp-controller="Auth" asp-action="Login" asp-antiforgery="false">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <div class="mb-3"><label asp-for="Email" class="form-label">Adresse e-mail</label><input asp-for="Email" class="form-control" autocomplete="username" placeholder="nom@exemple.com" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+            <div class="mb-3"><label asp-for="Password" class="form-label">Mot de passe</label><input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Votre mot de passe" /><span asp-validation-for="Password" class="text-danger small"></span></div>
+            <div class="form-check mb-4"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label">Se souvenir de moi</label></div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Se connecter <i class="bi bi-arrow-right ms-2"></i></button>
+        </form>
+        <p class="text-center text-secondary mt-4 mb-0">Vous n'avez pas encore de compte ? <a asp-action="Register" class="fw-bold">Créer un compte</a></p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

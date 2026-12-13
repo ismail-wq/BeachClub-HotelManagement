@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Administration";
+    var arrivals = ViewBag.TodayArrivals as IEnumerable<Reservation> ?? Enumerable.Empty<Reservation>();
+}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div><div class="section-eyebrow">Beach Club · Centre de contrôle</div><h1 class="page-title mb-1">Tableau de bord</h1><p class="page-subtitle mb-0">La vue d'ensemble de votre établissement.</p></div>
+    <a class="btn btn-primary" asp-action="CreateBooking"><i class="bi bi-plus-lg me-1"></i>Nouvelle réservation</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="dashboard-stat"><span class="stat-icon"><i class="bi bi-door-open"></i></span><div class="stat-label">Chambres</div><div class="stat-value">@ViewBag.Rooms</div><small class="text-success fw-semibold">@ViewBag.ActiveRooms actives</small></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="dashboard-stat"><span class="stat-icon"><i class="bi bi-calendar2-check"></i></span><div class="stat-label">Réservations</div><div class="stat-value">@ViewBag.Reservations</div><small class="text-secondary">@ViewBag.Confirmed confirmées</small></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="dashboard-stat"><span class="stat-icon"><i class="bi bi-people"></i></span><div class="stat-label">Clients</div><div class="stat-value">@ViewBag.Customers</div><small class="text-secondary">Clients enregistrés</small></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="dashboard-stat"><span class="stat-icon"><i class="bi bi-currency-euro"></i></span><div class="stat-label">Recettes encaissées</div><div class="stat-value fs-3">@(((decimal)ViewBag.Revenue).ToString("0.00")) €</div><small class="text-secondary">Paiements enregistrés</small></div></div>
+</div>
+<div class="panel-card mb-4">
+    <div class="section-eyebrow">Accès rapide</div><h4 class="fw-bold text-dark mb-3">Gestion de l'hôtel</h4>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-action="Reservations"><i class="bi bi-calendar-week me-1"></i>Réservations</a>
+        <a class="btn btn-outline-primary" asp-action="CreateCustomer"><i class="bi bi-person-plus me-1"></i>Client de passage</a>
+        <a class="btn btn-outline-primary" asp-action="Rooms"><i class="bi bi-door-closed me-1"></i>Chambres</a>
+        <a class="btn btn-outline-success" asp-action="ExportExcel"><i class="bi bi-file-earmark-excel me-1"></i>Exporter Excel</a>
+        <a class="btn btn-outline-secondary" asp-action="ExportCsv"><i class="bi bi-filetype-csv me-1"></i>Exporter CSV</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="btn btn-outline-dark" asp-action="Users"><i class="bi bi-person-gear me-1"></i>Utilisateurs</a>
+        }
+    </div>
+</div>
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3"><div><div class="section-eyebrow">Réception</div><h4 class="fw-bold text-dark mb-0">Arrivées du jour</h4></div><span class="room-badge">@arrivals.Count() arrivée(s)</span></div>
+    @if (!arrivals.Any())
+    {
+        <div class="empty-state py-4"><i class="bi bi-calendar-check"></i><p class="text-secondary mb-0 mt-2">Aucune arrivée prévue pour aujourd'hui.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Référence</th><th>Client</th><th>Chambre</th><th>Statut</th></tr></thead><tbody>
+        @foreach (var r in arrivals)
+        {
+            <tr><td><code>@r.ConfirmationCode</code></td><td>@r.Customer?.FullName</td><td>Chambre @r.Room?.Number</td><td><span class="badge text-bg-info">@(r.Status switch { ReservationStatus.Pending => "En attente", ReservationStatus.Confirmed => "Confirmée", ReservationStatus.CheckedIn => "Arrivée effectuée", ReservationStatus.CheckedOut => "Séjour terminé", ReservationStatus.Cancelled => "Annulée", _ => r.Status.ToString() })</span></td></tr>
+        }
+        </tbody></table></div>
+    }
+</div>

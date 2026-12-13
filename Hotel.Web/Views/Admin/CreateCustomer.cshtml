@@ -1,0 +1,25 @@
+@model WalkInCustomerViewModel
+@{ ViewData["Title"] = "Nouveau client (passage)"; }
+<div class="mb-4"><div class="section-eyebrow">Réception · Fichier clients</div><h1 class="page-title mb-1">Client de passage</h1><p class="page-subtitle mb-0">Créez une fiche client pour une réservation sans compte en ligne.</p></div>
+<form method="post" asp-action="CreateCustomer" asp-antiforgery="false" class="panel-card col-lg-6">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Créer</button>
+    <a class="btn btn-outline-secondary" asp-action="CreateBooking">Annuler</a>
+</form>

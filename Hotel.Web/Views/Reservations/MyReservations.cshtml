@@ -1,0 +1,31 @@
+@model IEnumerable<Reservation>
+@{ ViewData["Title"] = "Mes réservations"; var reservations = Model.ToList(); }
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div><div class="section-eyebrow">Votre espace Beach Club</div><h1 class="page-title mb-1">Mes réservations</h1><p class="page-subtitle mb-0">Retrouvez les détails de vos séjours et vos documents.</p></div>
+    <a class="btn btn-primary" asp-controller="Rooms" asp-action="Index"><i class="bi bi-plus-lg me-1"></i>Nouvelle réservation</a>
+</div>
+@if (!reservations.Any())
+{
+    <div class="empty-state"><i class="bi bi-calendar-heart"></i><h4 class="mt-3 fw-bold text-dark">Aucun séjour pour le moment</h4><p class="text-secondary">Votre prochaine escapade pourrait commencer aujourd'hui.</p><a class="btn btn-primary" asp-controller="Rooms" asp-action="Index">Découvrir les chambres</a></div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4"><div class="dashboard-stat"><span class="stat-icon"><i class="bi bi-journal-check"></i></span><div class="stat-label">Réservations au total</div><div class="stat-value">@reservations.Count</div></div></div>
+        <div class="col-sm-4"><div class="dashboard-stat"><span class="stat-icon"><i class="bi bi-calendar-event"></i></span><div class="stat-label">Séjours à venir</div><div class="stat-value">@reservations.Count(r => r.CheckOut.Date >= DateTime.Today && r.Status != ReservationStatus.Cancelled)</div></div></div>
+        <div class="col-sm-4"><div class="dashboard-stat"><span class="stat-icon"><i class="bi bi-wallet2"></i></span><div class="stat-label">Montant réservé</div><div class="stat-value fs-3">@reservations.Where(r => r.Status != ReservationStatus.Cancelled).Sum(r => r.TotalAmount).ToString("0.00") €</div></div></div>
+    </div>
+    <div class="panel-card">
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Référence</th><th>Chambre</th><th>Dates du séjour</th><th>Montant</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in reservations)
+            {
+                var badge = r.Status switch { ReservationStatus.Confirmed => "success", ReservationStatus.Pending => "warning", ReservationStatus.Cancelled => "danger", ReservationStatus.CheckedIn => "info", _ => "secondary" };
+                var statusLabel = r.Status switch { ReservationStatus.Confirmed => "Confirmée", ReservationStatus.Pending => "En attente", ReservationStatus.Cancelled => "Annulée", ReservationStatus.CheckedIn => "Arrivée effectuée", ReservationStatus.CheckedOut => "Séjour terminé", _ => r.Status.ToString() };
+                <tr><td><code class="text-primary fw-bold">@r.ConfirmationCode</code><small class="d-block text-secondary">Créée le @r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</small></td><td><strong>Chambre @r.Room?.Number</strong><small class="d-block text-secondary">@r.Room?.RoomType?.Name</small></td><td>@r.CheckIn.ToString("dd/MM/yyyy") <span class="text-secondary">→</span> @r.CheckOut.ToString("dd/MM/yyyy")</td><td class="fw-bold">@r.TotalAmount.ToString("0.00") €</td><td><span class="badge text-bg-@badge">@statusLabel</span></td><td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@r.Id">Voir le séjour</a></td></tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+}

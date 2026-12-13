@@ -1,0 +1,16 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "Mon profil"; }
+<div class="mb-4"><div class="section-eyebrow">Espace personnel</div><h1 class="page-title mb-1">Mon profil</h1><p class="page-subtitle mb-0">Gardez vos coordonnées à jour pour faciliter votre accueil.</p></div>
+<div class="row g-4">
+    <div class="col-lg-4"><div class="panel-card h-100"><div class="feature-icon mb-3"><i class="bi bi-person-vcard"></i></div><h5 class="fw-bold text-dark">Vos informations</h5><p class="text-secondary small">Votre adresse e-mail sert à vous connecter et à recevoir les informations relatives à vos réservations.</p><a class="btn btn-outline-primary w-100" asp-controller="Reservations" asp-action="MyReservations">Consulter mes réservations</a></div></div>
+    <div class="col-lg-8"><div class="panel-card"><form method="post" asp-action="Profile" asp-antiforgery="false">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" readonly /><div class="form-text">Pour modifier votre adresse e-mail, contactez l'administration.</div></div>
+        <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" autocomplete="name" /><span asp-validation-for="FullName" class="text-danger small"></span></div>
+        <div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" autocomplete="tel" placeholder="Votre numéro de téléphone" /><span asp-validation-for="Phone" class="text-danger small"></span></div>
+        <div class="mb-4"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" autocomplete="street-address" placeholder="Ville, adresse (facultatif)" /><span asp-validation-for="Address" class="text-danger small"></span></div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Enregistrer les modifications</button>
+    </form></div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

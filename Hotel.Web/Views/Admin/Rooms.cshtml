@@ -1,0 +1,11 @@
+@model IEnumerable<Room>
+@{ ViewData["Title"] = "Gestion des chambres"; }
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4"><div><div class="section-eyebrow">Inventaire & hébergement</div><h1 class="page-title mb-1">Gestion des chambres</h1><p class="page-subtitle mb-0">Consultez les chambres, leurs tarifs et leur état.</p></div><a class="btn btn-primary" asp-action="EditRoom"><i class="bi bi-plus-lg me-1"></i>Nouvelle chambre</a></div>
+<div class="panel-card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>N°</th><th>Étage</th><th>Type</th><th>Capacité</th><th>Tarif / nuit</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+@foreach (var r in Model)
+{
+    <tr class="@(!r.IsActive ? "table-secondary" : "")"><td><strong>Chambre @r.Number</strong></td><td>@r.Floor</td><td>@r.RoomType?.Name</td><td>@r.RoomType?.Capacity pers.</td><td class="fw-bold">@r.RoomType?.BasePricePerNight.ToString("0.00") €</td><td><span class="badge text-bg-@(r.IsActive ? "success" : "secondary")">@(r.IsActive ? "Active" : "Inactive")</span></td><td class="d-flex gap-1 flex-wrap"><a class="btn btn-sm btn-outline-primary" asp-action="EditRoom" asp-route-id="@r.Id">Modifier</a><form method="post" asp-action="ToggleRoom" asp-antiforgery="false" asp-route-id="@r.Id">@Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-outline-@(r.IsActive ? "warning" : "success")">@(r.IsActive ? "Désactiver" : "Activer")</button></form></td></tr>
+}
+</tbody></table></div>
+@if (!Model.Any()) { <div class="empty-state mt-3"><i class="bi bi-door-closed"></i><p class="text-secondary mt-2">Aucune chambre enregistrée.</p></div> }
+</div>

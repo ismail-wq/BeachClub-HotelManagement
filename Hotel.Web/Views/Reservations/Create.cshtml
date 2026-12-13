@@ -1,0 +1,48 @@
+@model BookingViewModel
+@{
+    ViewData["Title"] = "Réserver une chambre";
+    var room = ViewBag.Room as Room;
+}
+<div class="mb-4"><div class="section-eyebrow">Beach Club · Réservation</div><h1 class="page-title mb-1">Finaliser votre séjour</h1><p class="page-subtitle mb-0">Vérifiez votre chambre et indiquez les dates de votre visite.</p></div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        @if (room != null)
+        {
+            <article class="room-card"><img class="room-img" style="height:260px" src="@(string.IsNullOrWhiteSpace(room.RoomType?.ImageUrl) ? Url.Content("~/images/room-placeholder.svg") : room.RoomType.ImageUrl)" alt="Chambre @room.Number" onerror="this.onerror=null;this.src='/images/room-placeholder.svg';" /><div class="card-body"><div class="section-eyebrow">Votre sélection</div><h2 class="h4 fw-bold text-dark">Chambre @room.Number · @room.RoomType?.Name</h2><p class="text-secondary">@room.RoomType?.Description</p><div class="room-meta mb-3"><span><i class="bi bi-people me-1"></i>@room.RoomType?.Capacity personne(s)</span><span><i class="bi bi-building me-1"></i>Étage @room.Floor</span></div><div class="price">@room.RoomType?.BasePricePerNight.ToString("0.00") € <small>/ nuit</small></div></div></article>
+        }
+        <div class="panel-card mt-3"><div class="d-flex gap-3"><div class="feature-icon flex-shrink-0"><i class="bi bi-shield-check"></i></div><div><strong class="text-dark">Réservation sécurisée</strong><p class="small text-secondary mb-0">Votre demande sera vérifiée selon les disponibilités. Vous pourrez retrouver votre référence et votre bon PDF dans votre espace client.</p></div></div></div>
+    </div>
+    <div class="col-lg-7"><div class="panel-card">
+        <h4 class="fw-bold text-dark mb-3">Informations du séjour</h4>
+        <form method="post" asp-action="Create" asp-antiforgery="false">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            <input asp-for="RoomId" type="hidden" />
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="CheckIn" class="form-label"></label><input asp-for="CheckIn" class="form-control" type="date" min="@(DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"))" /><span asp-validation-for="CheckIn" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="CheckOut" class="form-label"></label><input asp-for="CheckOut" class="form-control" type="date" /><span asp-validation-for="CheckOut" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="Guests" class="form-label"></label><input asp-for="Guests" class="form-control" type="number" min="1" max="@(room?.RoomType?.Capacity ?? 10)" /><span asp-validation-for="Guests" class="text-danger small"></span></div>
+                <div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="4" placeholder="Heure d'arrivée estimée, demandes particulières..." maxlength="500"></textarea><span asp-validation-for="Notes" class="text-danger small"></span></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-4"><button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-circle me-1"></i>Confirmer la réservation</button><a class="btn btn-outline-secondary btn-lg" asp-controller="Rooms" asp-action="Index">Retour aux chambres</a></div>
+        </form>
+    </div></div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+    (() => {
+        const arrival = document.getElementById('CheckIn');
+        const departure = document.getElementById('CheckOut');
+        if (!arrival || !departure) return;
+        const updateMin = () => {
+            if (!arrival.value) return;
+            const date = new Date(arrival.value + 'T00:00:00'); date.setDate(date.getDate() + 1);
+            const min = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+            departure.min = min;
+            if (!departure.value || departure.value <= arrival.value) departure.value = min;
+        };
+        arrival.addEventListener('change', updateMin); updateMin();
+    })();
+    </script>
+}

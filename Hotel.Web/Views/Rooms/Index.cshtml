@@ -1,0 +1,123 @@
+@model IEnumerable<Room>
+@{
+    ViewData["Title"] = "Nos chambres";
+    int page = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int? capacity = ViewBag.Capacity;
+    decimal? maxPrice = ViewBag.MaxPrice;
+    string sort = ViewBag.Sort as string ?? "recommended";
+    bool datesSelected = ViewBag.CheckIn is string && ViewBag.CheckOut is string;
+}
+<div class="mb-4">
+    <div class="section-eyebrow">Beach Club · Hébergement</div>
+    <h1 class="page-title mb-1">Nos chambres</h1>
+    <p class="page-subtitle mb-0">Choisissez l'espace qui rendra votre séjour encore plus agréable.</p>
+</div>
+@if (ViewBag.DateWarning is string warning)
+{
+    <div class="alert alert-warning"><i class="bi bi-info-circle me-2"></i>@warning</div>
+}
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <div class="panel-card filter-panel">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Affiner la recherche</h5>
+            <form method="get" asp-action="Index">
+                <div class="mb-3"><label class="form-label" for="checkIn">Arrivée</label><input id="checkIn" class="form-control" type="date" name="checkIn" min="@(DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"))" value="@ViewBag.CheckIn" /></div>
+                <div class="mb-3"><label class="form-label" for="checkOut">Départ</label><input id="checkOut" class="form-control" type="date" name="checkOut" value="@ViewBag.CheckOut" /></div>
+                <div class="mb-3">
+                    <label class="form-label" for="capacity">Capacité minimale</label>
+                    <select id="capacity" name="capacity" class="form-select">
+                        <option value="">Tous</option>
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <option value="@i" selected="@(capacity == i)">@i personne(s) ou plus</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="maxPrice">Budget maximum / nuit</label>
+                    <select id="maxPrice" name="maxPrice" class="form-select">
+                        <option value="">Tous les budgets</option>
+                        @foreach (var p in new[] { 100, 150, 200, 300, 500 })
+                        {
+                            <option value="@p" selected="@(maxPrice == p)">Jusqu'à @p €</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="sort">Trier par</label>
+                    <select id="sort" name="sort" class="form-select">
+                        <option value="recommended" selected="@(sort == "recommended")">Recommandé</option>
+                        <option value="price-asc" selected="@(sort == "price-asc")">Prix croissant</option>
+                        <option value="price-desc" selected="@(sort == "price-desc")">Prix décroissant</option>
+                        <option value="capacity-desc" selected="@(sort == "capacity-desc")">Capacité</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Appliquer</button>
+                <a asp-action="Index" class="btn btn-link w-100 mt-2">Réinitialiser</a>
+            </form>
+        </div>
+    </aside>
+
+    <section class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <span class="text-secondary small"><strong class="text-dark">@ViewBag.Total</strong> chambre(s) trouvée(s)</span>
+            @if (ViewBag.CheckIn is string checkIn && ViewBag.CheckOut is string checkOut)
+            { <span class="room-badge"><i class="bi bi-calendar-check me-1"></i>@checkIn · @checkOut</span> }
+        </div>
+        @if (!Model.Any())
+        {
+            <div class="empty-state"><i class="bi bi-search"></i><h4 class="mt-3 fw-bold text-dark">Aucune chambre disponible</h4><p class="text-secondary">Essayez d'autres dates ou élargissez vos filtres pour voir plus de résultats.</p><a asp-action="Index" class="btn btn-primary">Afficher toutes les chambres</a></div>
+        }
+        else
+        {
+            <div class="row g-3">
+            @foreach (var room in Model)
+            {
+                <div class="col-xl-6">
+                    <article class="room-card">
+                        <img class="room-img" src="@(string.IsNullOrWhiteSpace(room.RoomType?.ImageUrl) ? Url.Content("~/images/room-placeholder.svg") : room.RoomType.ImageUrl)" alt="Chambre @room.Number" loading="lazy" onerror="this.onerror=null;this.src='/images/room-placeholder.svg';" />
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2"><div><span class="section-eyebrow">@(room.RoomType?.Name ?? "Chambre")</span><h3 class="h5 mt-1 mb-2">Chambre @room.Number</h3></div><span class="room-badge"><i class="bi bi-check-circle me-1"></i>@(datesSelected ? "Disponible pour vos dates" : "Disponibilité à confirmer")</span></div>
+                            <p class="text-secondary small mb-3">@(room.RoomType?.Description ?? "Un espace confortable pour votre séjour.")</p>
+                            <div class="room-meta mb-3"><span><i class="bi bi-people me-1"></i>@room.RoomType?.Capacity personne(s)</span><span><i class="bi bi-building me-1"></i>Étage @room.Floor</span></div>
+                            <div class="mt-auto d-flex justify-content-between align-items-end gap-2"><div><div class="price">@room.RoomType?.BasePricePerNight.ToString("0.00") € <small>/ nuit</small></div><small class="text-secondary">Taxes selon conditions de séjour</small></div>
+                                <a class="btn btn-primary" asp-controller="Reservations" asp-action="Create" asp-route-roomId="@room.Id" asp-route-checkIn="@ViewBag.CheckIn" asp-route-checkOut="@ViewBag.CheckOut" asp-route-guests="@capacity">Réserver <i class="bi bi-arrow-right ms-1"></i></a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+            </div>
+            @if (totalPages > 1)
+            {
+                <nav class="mt-4" aria-label="Pagination des chambres"><ul class="pagination justify-content-center">
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-checkIn="@ViewBag.CheckIn" asp-route-checkOut="@ViewBag.CheckOut" asp-route-capacity="@capacity" asp-route-maxPrice="@maxPrice" asp-route-sort="@sort">@i</a></li>
+                    }
+                </ul></nav>
+            }
+        }
+    </section>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const arrival = document.getElementById('checkIn');
+    const departure = document.getElementById('checkOut');
+    if (!arrival || !departure) return;
+    const updateDeparture = () => {
+        if (!arrival.value) return;
+        const date = new Date(arrival.value + 'T00:00:00');
+        date.setDate(date.getDate() + 1);
+        const min = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        departure.min = min;
+        if (departure.value && departure.value < min) departure.value = min;
+    };
+    arrival.addEventListener('change', updateDeparture);
+    updateDeparture();
+})();
+</script>
+}

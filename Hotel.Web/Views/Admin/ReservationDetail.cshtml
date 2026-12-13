@@ -1,0 +1,57 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Détail de réservation";
+    var statusLabel = Model.Status switch { ReservationStatus.Confirmed => "Confirmée", ReservationStatus.Pending => "En attente", ReservationStatus.Cancelled => "Annulée", ReservationStatus.CheckedIn => "Arrivée effectuée", ReservationStatus.CheckedOut => "Séjour terminé", _ => Model.Status.ToString() };
+    var statusBadge = Model.Status switch { ReservationStatus.Confirmed => "success", ReservationStatus.Pending => "warning", ReservationStatus.Cancelled => "danger", ReservationStatus.CheckedIn => "info", _ => "secondary" };
+}
+<div class="mb-4"><div class="section-eyebrow">Réception · Fiche séjour</div><h1 class="page-title mb-1">Détail de réservation</h1><p class="page-subtitle mb-0">Référence <code>@Model.ConfirmationCode</code></p></div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="panel-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3"><h4 class="fw-bold text-dark mb-0">Informations du séjour</h4><span class="badge text-bg-@statusBadge">@statusLabel</span></div>
+            <dl class="row mb-0">
+                <dt class="col-5 text-secondary">Client</dt><dd class="col-7 fw-semibold">@Model.Customer?.FullName @if (Model.Customer?.IdentityUserId is null) { <span class="badge text-bg-info">Passage</span> }</dd>
+                <dt class="col-5 text-secondary">Chambre</dt><dd class="col-7">@Model.Room?.Number (@Model.Room?.RoomType?.Name)</dd>
+                <dt class="col-5 text-secondary">Arrivée</dt><dd class="col-7">@Model.CheckIn.ToString("dd/MM/yyyy")</dd>
+                <dt class="col-5 text-secondary">Départ</dt><dd class="col-7">@Model.CheckOut.ToString("dd/MM/yyyy")</dd>
+                <dt class="col-5 text-secondary">Voyageurs</dt><dd class="col-7">@Model.Guests</dd>
+                <dt class="col-5 text-secondary">Montant</dt><dd class="col-7 fw-bold fs-5">@Model.TotalAmount.ToString("0.00") €</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panel-card">
+            <h4 class="fw-bold text-dark mb-3">Paiements</h4>
+            @if (!Model.Payments.Any())
+            {
+                <div class="empty-state py-4"><i class="bi bi-wallet2"></i><p class="text-secondary mt-2 mb-0">Aucun paiement enregistré.</p></div>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Réf.</th><th>Montant</th><th>Moyen</th><th>Statut</th><th>Action</th></tr></thead><tbody>
+                @foreach (var p in Model.Payments)
+                {
+                    var paymentStatus = p.Status switch { PaymentStatus.Pending => "En attente", PaymentStatus.Paid => "Payé", PaymentStatus.Refunded => "Remboursé", PaymentStatus.Failed => "Échoué", _ => p.Status.ToString() };
+                    var paymentMethod = p.Method switch { PaymentMethod.Pending => "À définir", PaymentMethod.Cash => "Espèces", PaymentMethod.Card => "Carte", PaymentMethod.BankTransfer => "Virement", PaymentMethod.Online => "En ligne", _ => p.Method.ToString() };
+                    <tr>
+                        <td>@p.Id</td><td class="fw-bold">@p.Amount.ToString("0.00") €</td><td>@paymentMethod</td><td>@paymentStatus</td>
+                        <td>
+                            @if (p.Status == PaymentStatus.Pending && Model.Status != ReservationStatus.Cancelled)
+                            {
+                                <form method="post" asp-action="MarkPaid" asp-antiforgery="false" class="d-flex flex-wrap gap-1 align-items-center">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="paymentId" value="@p.Id" />
+                                    <select name="method" class="form-select form-select-sm" style="min-width:110px"><option value="Cash">Espèces</option><option value="Card">Carte</option><option value="BankTransfer">Virement</option><option value="Online">En ligne</option></select>
+                                    <input name="reference" class="form-control form-control-sm" placeholder="Référence" style="width:120px" />
+                                    <button type="submit" class="btn btn-sm btn-success">Encaisser</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody></table></div>
+            }
+        </div>
+    </div>
+</div>
+<a class="btn btn-outline-secondary mt-4" asp-action="Reservations"><i class="bi bi-arrow-left me-1"></i>Retour aux réservations</a>
